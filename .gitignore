@@ -1,0 +1,17 @@
+# ULog flight data
+*.ulg
+uploads/
+
+# Database
+flights.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# OS
+.DS_Store

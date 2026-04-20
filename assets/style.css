@@ -1,0 +1,979 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FLIGHT ANALYZER — Monochrome Editorial Theme
+   Swiss-grid precision. Aviation-instrument clarity. Zero compromise.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ── Custom properties ──────────────────────────────────────────────────── */
+:root {
+  /* Achromatic palette — pure intention */
+  --ink:        #000000;
+  --deep:       #080808;
+  --surface:    #0d0d0d;
+  --card:       #0a0a0a;
+  --rule-faint: #111111;
+  --rule:       #1a1a1a;
+  --rule-bold:  #2a2a2a;
+  --chrome:     #3a3a3a;
+  --dim:        #555555;
+  --mid:        #777777;
+  --silver:     #999999;
+  --ash:        #b8b8b8;
+  --near:       #d4d4d4;
+  --paper:      #f0f0f0;
+  --white:      #ffffff;
+
+  /* Interactions */
+  --hover-bg:   rgba(255,255,255,0.03);
+  --sel-bg:     rgba(255,255,255,0.055);
+  --sel-border: rgba(255,255,255,0.85);
+
+  /* Geometry */
+  --sidebar-w:  290px;
+  --radius:     0px;            /* architectural — zero softness */
+  --radius-sm:  0px;
+
+  /* Typography */
+  --sans:    'Inter', system-ui, -apple-system, sans-serif;
+  --display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --mono:    'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+
+  /* Motion — purposeful, not decorative */
+  --ease:   cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 100ms;
+  --t-mid:  180ms;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0; padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--ink);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Root ───────────────────────────────────────────────────────────────── */
+#root { height: 100vh; }
+
+.app-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SIDEBAR
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--deep);
+
+  /* Right edge — the only visible border. One pixel, full weight. */
+  border-right: 1px solid var(--rule);
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  /* Top accent bar — the mark of craftsmanship */
+  box-shadow: inset 0 2px 0 0 var(--white);
+}
+
+/* ── Brand ──────────────────────────────────────────────────────────────── */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 22px 22px;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  filter: invert(1);
+  opacity: 0.9;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-title {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  color: var(--white);
+  line-height: 1;
+}
+
+.brand-subtitle {
+  font-family: var(--sans);
+  font-size: 7.5px;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  color: var(--chrome);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* ── Dividers ───────────────────────────────────────────────────────────── */
+.sidebar-divider {
+  border: none;
+  border-top: 1px solid var(--rule-faint);
+  flex-shrink: 0;
+}
+
+/* ── Sections ───────────────────────────────────────────────────────────── */
+.sidebar-section {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* Flight list section: scrolls */
+.sidebar-section.flights-section {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section-label {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.30em;
+  color: var(--chrome);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.section-actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn-tiny {
+  background: transparent;
+  border: 1px solid var(--rule-bold);
+  color: var(--dim);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+
+.btn-tiny:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--ink);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   UPLOAD ZONE
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.upload-zone {
+  position: relative;
+  cursor: pointer;
+}
+
+.upload-zone.upload-busy { cursor: wait; }
+
+/* The inner div IS what the user sees */
+.upload-inner {
+  position: relative;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  /* Corner-bracket border system — 8 gradient lines forming 4 L-shapes */
+  background-image:
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold)),
+    linear-gradient(var(--rule-bold), var(--rule-bold));
+  background-position:
+    0     0,       /* TL — horiz */
+    0     0,       /* TL — vert  */
+    100%  0,       /* TR — horiz */
+    100%  0,       /* TR — vert  */
+    0     100%,    /* BL — horiz */
+    0     100%,    /* BL — vert  */
+    100%  100%,    /* BR — horiz */
+    100%  100%;    /* BR — vert  */
+  background-size:
+    14px 1px,
+    1px  14px,
+    14px 1px,
+    1px  14px,
+    14px 1px,
+    1px  14px,
+    14px 1px,
+    1px  14px;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  transition: background-image var(--t-mid) var(--ease);
+}
+
+.upload-zone:hover .upload-inner,
+.upload-zone.upload-drag-over .upload-inner {
+  background-image:
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white)),
+    linear-gradient(var(--white), var(--white));
+}
+
+.upload-zone.upload-busy .upload-inner { opacity: 0.5; }
+
+.upload-icon {
+  font-size: 20px;
+  color: var(--chrome);
+  line-height: 1;
+  transition: color var(--t-fast);
+}
+
+.upload-zone:hover .upload-icon,
+.upload-zone.upload-drag-over .upload-icon { color: var(--white); }
+
+.upload-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+  transition: color var(--t-fast);
+}
+
+.upload-subtext {
+  font-size: 9.5px;
+  font-weight: 400;
+  color: var(--chrome);
+}
+
+.upload-zone:hover .upload-text,
+.upload-zone.upload-drag-over .upload-text { color: var(--near); }
+
+/* ── Status messages ────────────────────────────────────────────────────── */
+.upload-status { min-height: 16px; }
+
+/* ── Local path loader ────────────────────────────────────────────────── */
+.local-load-row {
+  display:     flex;
+  gap:         6px;
+  margin-top:  8px;
+  align-items: center;
+}
+
+.local-path-input {
+  flex:            1;
+  background:      #080808;
+  border:          1px solid #1a1a1a;
+  color:           #707070;
+  font-size:       10px;
+  font-family:     var(--mono);
+  padding:         6px 8px;
+  outline:         none;
+  border-radius:   0;
+  min-width:       0;
+}
+
+.local-path-input::placeholder { color: #2a2a2a; }
+
+.local-path-input:focus {
+  border-color: #383838;
+  color:        #a0a0a0;
+}
+
+.btn-load-local {
+  background:      #141414;
+  border:          1px solid #282828;
+  color:           #585858;
+  font-size:       9px;
+  font-family:     var(--sans);
+  letter-spacing:  0.08em;
+  text-transform:  uppercase;
+  padding:         6px 10px;
+  cursor:          pointer;
+  white-space:     nowrap;
+  transition:      color var(--t-fast), border-color var(--t-fast);
+}
+
+.btn-load-local:hover {
+  color:        #c4c4c4;
+  border-color: #484848;
+}
+
+.status-messages { display: flex; flex-direction: column; gap: 2px; }
+
+.status-ok   { color: var(--ash);   font-size: 10px; font-family: var(--mono); }
+.status-info { color: var(--dim);   font-size: 10px; font-family: var(--mono); }
+.status-err  { color: var(--near);  font-size: 10px; font-family: var(--mono); cursor: help; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   FLIGHT LIST
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.flight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  flex: 1;
+  /* Fades top/bottom when scrollable */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 12px,
+    black calc(100% - 12px),
+    transparent 100%
+  );
+  padding: 8px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-bold) transparent;
+}
+
+.flight-list::-webkit-scrollbar { width: 3px; }
+.flight-list::-webkit-scrollbar-thumb { background: var(--rule-bold); }
+
+.no-flights-hint {
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--chrome);
+  text-align: center;
+  padding: 6px 0;
+  letter-spacing: 0.04em;
+}
+
+/* ── Flight item ────────────────────────────────────────────────────────── */
+.flight-item {
+  display: flex;
+  align-items: stretch;
+  border-left: 2px solid transparent;
+  background: transparent;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background   var(--t-fast) var(--ease);
+}
+
+.flight-item:hover              { background: var(--hover-bg); }
+.flight-item.flight-item-active { background: var(--sel-bg); }
+
+.flight-item-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  cursor: pointer;
+  min-width: 0;
+  user-select: none;
+}
+
+/* Grayscale color dot — thin ring style */
+.flight-color-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.15);
+}
+
+.flight-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.flight-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+}
+
+.flight-item-active .flight-name { color: var(--white); }
+
+.flight-meta {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--chrome);
+  letter-spacing: 0.04em;
+}
+
+.flight-score {
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--dim);
+  flex-shrink: 0;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.flight-item-active .flight-score { color: var(--near); }
+
+/* Delete button */
+.flight-delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--rule-bold);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 10px;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-family: var(--sans);
+}
+
+.flight-delete-btn:hover { color: var(--white); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SIGNAL PROCESSING CONTROLS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.sidebar > :last-child {
+  margin-top: auto;
+  flex-shrink: 0;
+  border-top: 1px solid var(--rule-faint);
+  padding-top: 16px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.control-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #707070;
+  text-transform: uppercase;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-label {
+  font-size: 9px;
+  letter-spacing: 0.10em;
+  color: #585858;
+  text-transform: uppercase;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   NATIVE SELECT
+   Pure HTML <select> — no component library, no specificity war.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.native-select {
+  width:              100%;
+  background:         #090909;
+  background-color:   #090909;
+  color:              #808080;
+  border:             1px solid #222222;
+  border-radius:      0;
+  padding:            7px 28px 7px 10px;
+  font-size:          11px;
+  font-family:        var(--sans);
+  letter-spacing:     0.03em;
+  cursor:             pointer;
+  outline:            none;
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+  /* Chevron arrow — inline SVG, fully themed */
+  background-image:   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23383838'/%3E%3C/svg%3E");
+  background-repeat:  no-repeat;
+  background-position: right 10px center;
+  background-size:    8px 5px;
+  transition:         border-color var(--t-fast), color var(--t-fast);
+}
+
+.native-select:hover {
+  border-color: #333333;
+  color:        #a8a8a8;
+}
+
+.native-select:focus {
+  border-color: #4a4a4a;
+  outline:      none;
+  box-shadow:   none;
+}
+
+/* Option items — browsers expose limited styling here, but bg/color work */
+.native-select option {
+  background:       #090909;
+  background-color: #090909;
+  color:            #808080;
+  font-size:        11px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   RADIO SELECT  (dcc.RadioItems used as a styled option list)
+   inputStyle={"display":"none"} hides the radio bullet; we style the label.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.radio-select {
+  display:       flex;
+  flex-direction: column;
+  gap:           0;
+  border:        1px solid #161616;
+  margin-top:    6px;
+}
+
+/* Each option is a <div> wrapping a hidden <input> and a <label> */
+.radio-select div {
+  display: block;
+}
+
+.radio-select label {
+  display:         block;
+  padding:         7px 10px;
+  font-size:       10px;
+  font-family:     var(--sans);
+  letter-spacing:  0.06em;
+  color:           #3a3a3a;
+  cursor:          pointer;
+  transition:      color var(--t-fast), background var(--t-fast);
+  border-left:     2px solid transparent;
+  line-height:     1;
+  -webkit-user-select: none;
+  user-select:     none;
+}
+
+.radio-select label:hover {
+  color:      #909090;
+  background: rgba(255,255,255,0.03);
+}
+
+/* Selected state — :has() checks if sibling input is checked */
+.radio-select div:has(input:checked) label {
+  color:        #c4c4c4;
+  background:   rgba(255,255,255,0.04);
+  border-left-color: #585858;
+}
+
+/* Hide the actual radio input — inputStyle prop also does this, belt-and-suspenders */
+.radio-select input[type="radio"] {
+  display: none !important;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   NATIVE RANGE SLIDER
+   Pure HTML <input type="range"> — styled with vendor pseudo-elements.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* Slider row header: label on left, live value on right */
+.slider-header {
+  display:         flex;
+  justify-content: space-between;
+  align-items:     center;
+}
+
+.slider-val {
+  font-family:     var(--mono);
+  font-size:       9px;
+  color:           #808080;
+  letter-spacing:  0.06em;
+}
+
+/* Track container */
+.native-slider {
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+  display:            block;
+  width:              100%;
+  height:             1px;
+  background:         #1e1e1e;
+  border:             none;
+  border-radius:      0;
+  outline:            none;
+  cursor:             pointer;
+  margin:             10px 0 6px;
+}
+
+/* WebKit: runnable track */
+.native-slider::-webkit-slider-runnable-track {
+  height:       1px;
+  background:   #1e1e1e;
+  border-radius: 0;
+  border:       none;
+}
+
+/* Firefox: track */
+.native-slider::-moz-range-track {
+  height:       1px;
+  background:   #1e1e1e;
+  border-radius: 0;
+  border:       none;
+}
+
+/* WebKit: thumb */
+.native-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance:         none;
+  width:              11px;
+  height:             11px;
+  background:         #000000;
+  border:             1.5px solid #585858;
+  border-radius:      50%;
+  cursor:             pointer;
+  margin-top:         -5px;
+  transition:         border-color var(--t-fast);
+  box-shadow:         none;
+}
+
+.native-slider::-webkit-slider-thumb:hover {
+  border-color: #a0a0a0;
+}
+
+.native-slider:focus::-webkit-slider-thumb {
+  border-color: #c4c4c4;
+  box-shadow:   0 0 0 3px rgba(196,196,196,0.07);
+  outline:      none;
+}
+
+/* Firefox: thumb */
+.native-slider::-moz-range-thumb {
+  width:         11px;
+  height:        11px;
+  background:    #000000;
+  border:        1.5px solid #585858;
+  border-radius: 50%;
+  cursor:        pointer;
+  box-shadow:    none;
+  transition:    border-color var(--t-fast);
+}
+
+.native-slider::-moz-range-thumb:hover    { border-color: #a0a0a0; }
+.native-slider:focus::-moz-range-thumb    { border-color: #c4c4c4; outline: none; }
+
+/* Remove default focus ring on the element itself (thumb gets its own) */
+.native-slider:focus { outline: none; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   MAIN PANEL
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.main-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+/* ── Insight row ────────────────────────────────────────────────────────── */
+.insight-row {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 14px;
+  gap: 10px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.insight-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.30em;
+  color: var(--chrome);
+  text-transform: uppercase;
+}
+
+.insight-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.insight-flight-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.insight-flight-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.insight-cards {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── Insight card ───────────────────────────────────────────────────────── */
+.insight-card {
+  position: relative;
+  flex: 1;
+  min-width: 100px;
+  padding: 14px 16px 12px;
+  background: var(--card);
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  /* Default: faint corner brackets */
+  --bracket-c: var(--rule-bold);
+  background-image:
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c));
+  background-position:
+    0 0, 0 0, 100% 0, 100% 0,
+    0 100%, 0 100%, 100% 100%, 100% 100%;
+  background-size:
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px;
+  background-repeat: no-repeat;
+  transition: background-image var(--t-mid) var(--ease);
+}
+
+.insight-card:hover {
+  --bracket-c: var(--silver);
+  background-image:
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver)),
+    linear-gradient(var(--silver), var(--silver));
+}
+
+.card-icon {
+  font-size: 11px;
+  color: var(--chrome);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-style: normal;
+}
+
+.card-value {
+  font-family: var(--display);
+  font-size: 32px;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.card-label {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.insight-empty {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--chrome);
+  letter-spacing: 0.04em;
+  padding: 4px 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   CHART AREA
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.chart-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 0 0;
+  overflow: hidden;
+}
+
+/* ── Tabs ───────────────────────────────────────────────────────────────── */
+.dark-tabs {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--rule) !important;
+  background: transparent !important;
+  padding: 0 24px;
+}
+
+/* Tab strip wrapper */
+.dark-tabs > .tab-container { background: transparent !important; }
+
+.dark-tab {
+  background:    transparent !important;
+  border:        none !important;
+  border-bottom: 2px solid transparent !important;
+  color:         var(--chrome) !important;
+  font-family:   var(--sans) !important;
+  font-size:     9px !important;
+  font-weight:   700 !important;
+  letter-spacing: 0.20em !important;
+  text-transform: uppercase !important;
+  padding:       12px 16px 10px !important;
+  cursor:        pointer;
+  transition:    color var(--t-fast) var(--ease), border-color var(--t-fast);
+}
+
+.dark-tab:hover { color: var(--silver) !important; }
+
+.dark-tab-selected {
+  color:         var(--white) !important;
+  border-bottom-color: var(--white) !important;
+  background:    transparent !important;
+}
+
+/* ── Graph ──────────────────────────────────────────────────────────────── */
+
+#chart-loading {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#chart-loading > div {
+  height: 100%;
+}
+
+.dash-graph {
+  width: 100%;
+}
+
+.main-graph {
+  padding: 4px 24px 20px;
+  height: 100%;
+}
+
+/* ── Modebar (Plotly toolbar) ───────────────────────────────────────────── */
+.modebar {
+  background: transparent !important;
+  opacity: 0.4;
+  transition: opacity var(--t-mid);
+}
+.modebar:hover { opacity: 1; }
+
+.modebar-btn path,
+.modebar-btn rect,
+.modebar-btn line,
+.modebar-btn polygon,
+.modebar-btn polyline { fill: var(--silver) !important; stroke: var(--silver) !important; }
+
+.modebar-btn:hover path,
+.modebar-btn:hover rect,
+.modebar-btn:hover line { fill: var(--white) !important; stroke: var(--white) !important; }
+
+.modebar-group { border-color: var(--rule) !important; }
+
+/* ── Loading overlay ────────────────────────────────────────────────────── */
+._dash-loading-callback {
+  background: rgba(0,0,0,0.6) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PLOTLY HOVER TOOLTIP — dark override
+   ═══════════════════════════════════════════════════════════════════════════ */
+.hoverlayer .hovertext rect {
+  fill:         var(--card) !important;
+  stroke:       var(--rule-bold) !important;
+  stroke-width: 1px !important;
+}
+
+.hoverlayer .hovertext text { fill: var(--near) !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLOBAL SCROLLBAR
+   ═══════════════════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar           { width: 4px; height: 4px; }
+::-webkit-scrollbar-track     { background: transparent; }
+::-webkit-scrollbar-thumb     { background: var(--rule-bold); }
+::-webkit-scrollbar-thumb:hover { background: var(--chrome); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — prevent layout collapse below 900px
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  :root { --sidebar-w: 240px; }
+  .card-value  { font-size: 24px; }
+  .dark-tab    { padding: 10px 10px 8px !important; letter-spacing: 0.1em !important; }
+}
