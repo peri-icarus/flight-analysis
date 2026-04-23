@@ -63,11 +63,21 @@ def load_flights() -> list[dict]:
             return []
 
 
+MAX_PLOT_POINTS = 5000
+
+
 def get_topic(fid: str, topic: str) -> pd.DataFrame | None:
     table = f"f{fid}_{topic}"
     with _conn() as c:
         try:
-            return pd.read_sql(f'SELECT * FROM "{table}"', c)
+            count = c.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            stride = max(1, count // MAX_PLOT_POINTS)
+            query = (
+                f'SELECT * FROM "{table}"'
+                if stride == 1
+                else f'SELECT * FROM "{table}" WHERE rowid % {stride} = 0'
+            )
+            return pd.read_sql(query, c)
         except Exception:
             return None
 

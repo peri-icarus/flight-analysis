@@ -486,6 +486,78 @@ body {
 .flight-delete-btn:hover { color: var(--white); }
 
 /* ════════════════════════════════════════════════════════════════════════════
+   SERVER LOGS BROWSER
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.server-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 180px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-bold) transparent;
+}
+
+.log-file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  transition: background var(--t-fast) var(--ease);
+}
+
+.log-file-item:hover { background: var(--hover-bg); }
+
+.log-file-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.log-file-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ash);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log-file-size {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--chrome);
+  letter-spacing: 0.04em;
+}
+
+.btn-log-load {
+  background: transparent;
+  border: 1px solid var(--rule-bold);
+  color: var(--dim);
+  font-size: 9px;
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+
+.btn-log-load:hover:not(:disabled) {
+  border-color: var(--dim);
+  color: var(--ash);
+}
+
+.btn-log-done {
+  border-color: transparent;
+  color: var(--chrome);
+  cursor: default;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
    SIGNAL PROCESSING CONTROLS
    ════════════════════════════════════════════════════════════════════════════ */
 
@@ -866,8 +938,8 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 0 0 0;
-  overflow: hidden;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 /* ── Tabs ───────────────────────────────────────────────────────────────── */

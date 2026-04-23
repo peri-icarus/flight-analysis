@@ -6,11 +6,10 @@ Usage:
 Then open http://localhost:8050 in your browser.
 """
 import os
-import traceback
+import threading
 from pathlib import Path
 
 import dash
-from flask import request, jsonify
 
 from database import init_db
 from layout import create_layout
@@ -19,7 +18,33 @@ import ulog_parser as parser
 import database as db
 
 os.makedirs("uploads", exist_ok=True)
+os.makedirs("logs", exist_ok=True)
 init_db()
+
+
+def _auto_import_logs():
+    """Sync the DB to exactly match what is in logs/ — import new, remove missing."""
+    logs_dir = Path("logs")
+
+    # Import any files not yet in the DB
+    log_files = sorted(logs_dir.glob("*.ulg"))
+    log_filenames = {p.name for p in log_files}
+    for path in log_files:
+        try:
+            fid = parser.make_flight_id_from_path(str(path))
+            if not db.flight_exists(fid):
+                fid_parsed, duration_s, insights, topic_dfs = parser.parse_ulog(str(path))
+                db.store_flight(fid_parsed, path.name, duration_s, insights, topic_dfs)
+        except Exception:
+            pass
+
+    # Remove any DB entries whose file is no longer in logs/
+    for flight in db.load_flights():
+        if flight["filename"] not in log_filenames:
+            db.delete_flight(flight["id"])
+
+
+threading.Thread(target=_auto_import_logs, daemon=True).start()
 
 app = dash.Dash(
     __name__,
@@ -28,43 +53,6 @@ app = dash.Dash(
     update_title=None,
 )
 server = app.server          # expose Flask server for production deployment
-
-
-@server.route("/api/upload", methods=["POST"])
-def api_upload():
-    files = request.files.getlist("files")
-    if not files:
-        return jsonify({"error": "No files received"}), 400
-
-    results = []
-    for f in files:
-        filename = f.filename or "unknown.ulg"
-        if not filename.lower().endswith(".ulg"):
-            results.append({"status": "error", "filename": filename, "msg": "Not a .ulg file"})
-            continue
-        try:
-            raw = f.read()
-            fid = parser.make_flight_id(raw)
-
-            if db.flight_exists(fid):
-                results.append({"status": "skipped", "filename": filename})
-                continue
-
-            upload_path = Path("uploads") / f"{fid}.ulg"
-            upload_path.write_bytes(raw)
-
-            fid_parsed, duration_s, insights, topic_dfs = parser.parse_ulog(str(upload_path))
-            db.store_flight(fid_parsed, filename, duration_s, insights, topic_dfs)
-
-            results.append({"status": "added", "filename": filename})
-        except Exception:
-            results.append({
-                "status": "error",
-                "filename": filename,
-                "msg": traceback.format_exc().splitlines()[-1],
-            })
-
-    return jsonify({"results": results})
 
 
 # layout is a function so it re-reads the DB on every page load

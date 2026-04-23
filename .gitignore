@@ -1,9 +1,13 @@
 # ULog flight data
 *.ulg
 uploads/
+logs/*
+!logs/.gitkeep
 
 # Database
 flights.db
+flights.db-shm
+flights.db-wal
 
 # Python
 __pycache__/
@@ -15,3 +19,12 @@ venv/
 
 # OS
 .DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets / config
+.env
+*.env

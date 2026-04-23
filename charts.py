@@ -100,7 +100,7 @@ def _time_ticks(t_vals: np.ndarray) -> dict:
     return dict(tickmode="array", tickvals=vals, ticktext=texts)
 
 
-PX_PER_ROW = 400   # pixel height per subplot row for multi-row figures
+PX_PER_ROW = 280   # pixel height per subplot row for multi-row figures
 
 
 def _fig_height(n_rows: int) -> int | None:
@@ -163,7 +163,7 @@ def _apply_theme(fig: go.Figure, title: str = "", n_rows: int = 1) -> go.Figure:
     # Multi-row: fixed pixel height so the chart scrolls inside #chart-loading.
     # Single-row: autosize=True so Plotly fills the CSS-defined container height
     # on first render without any JS relayout call (which was covering the tab bar).
-    extra = {"height": h, "autosize": False} if h is not None else {"autosize": True}
+    extra = {"height": h, "autosize": False} if h is not None else {}
     fig.update_layout(
         **THEME,
         title=dict(text=title, font=THEME["title_font"], x=0.01, xanchor="left"),
@@ -458,21 +458,24 @@ def motor_rpm(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure
 
         fig = go.Figure()
         t_fmt = [_fmt_t(t) for t in df["t_s"]]
+        win = max(5, len(df) // 200)   # smooth ~0.5% of samples
         for j, col in enumerate(rpm_cols):
             motor_num = col.split("_")[1]
+            smoothed = df[col].rolling(window=win, center=True, min_periods=1).mean()
             fig.add_trace(go.Scatter(
-                x=_v(df["t_s"]), y=_v(df[col]),
+                x=_v(df["t_s"]), y=_v(smoothed),
                 name=f"Motor {motor_num}",
-                line=dict(color=motor_palette[j % len(motor_palette)], width=1.5),
+                line=dict(color=motor_palette[j % len(motor_palette)], width=2.0),
                 customdata=t_fmt,
                 hovertemplate=f"Motor {motor_num}  %{{y:,.0f}} RPM  <i>%{{customdata}}</i><extra></extra>",
             ))
         _apply_theme(fig, f"Motor RPM — {flight['name']}", n_rows=1)
         fig.update_xaxes(title_text="Time", **_time_ticks(df["t_s"].values))
-        fig.update_yaxes(title_text="RPM")
+        fig.update_yaxes(title_text="RPM", rangemode="tozero",
+                         tickformat=",d", nticks=6)
         return fig
 
-    # Multi-flight: one subplot per flight
+    # Multi-flight: one subplot per flight, all motors overlaid for comparison
     fig = make_subplots(
         rows=n, cols=1, shared_xaxes=False,
         subplot_titles=[f["name"] for f, _ in valid],
@@ -492,7 +495,7 @@ def motor_rpm(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure
                 x=_v(df["t_s"]), y=_v(df[col]),
                 name=label, legendgroup=label,
                 showlegend=(label not in added_motors),
-                line=dict(color=motor_palette[j % len(motor_palette)], width=1.5),
+                line=dict(color=motor_palette[j % len(motor_palette)], width=1.8),
                 customdata=t_fmt,
                 hovertemplate=f"<b>{flight['name']}</b>  {label}  %{{y:,.0f}} RPM  <i>%{{customdata}}</i><extra></extra>",
             ), row=row, col=1)
@@ -639,7 +642,6 @@ def position(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
             center=dict(lat=center_lat, lon=center_lon),
             zoom=zoom,
         ),
-        autosize=True,
         margin=dict(l=0, r=0, t=28, b=0),
         paper_bgcolor="#000000",
         font=dict(color="#505050", family="'Inter', system-ui, sans-serif"),

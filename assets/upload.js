@@ -113,12 +113,21 @@
     if (!loading) return;
     var plot = loading.querySelector('.js-plotly-plot');
     if (!plot || !window.Plotly) return;
-    // Single-row charts have autosize:true set from Python and fill the CSS
-    // container height. Re-trigger on resize so Plotly re-measures.
-    // Multi-row charts have an explicit pixel height and scroll — skip them.
-    if (plot.layout && plot.layout.autosize) {
-      window.Plotly.relayout(plot, { autosize: true });
-    }
+
+    var container = document.querySelector('.chart-container');
+    if (!container) return;
+
+    var h = container.clientHeight;
+    if (h <= 80) return;
+
+    // Multi-row charts have autosize:false + an explicit height set by Python.
+    // Leave those alone — they scroll. Resize everything else to fill the container.
+    var hasExplicitHeight = plot.layout &&
+                            plot.layout.autosize === false &&
+                            plot.layout.height > 0;
+    if (hasExplicitHeight) return;
+
+    window.Plotly.relayout(plot, { height: h, autosize: false });
   }
 
   requestAnimationFrame(function () { requestAnimationFrame(fitChart); });

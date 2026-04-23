@@ -27,6 +27,15 @@ def make_flight_id(content_bytes: bytes) -> str:
     return hashlib.md5(content_bytes).hexdigest()[:8]
 
 
+def make_flight_id_from_path(filepath: str) -> str:
+    """Stream-hash a file in 8 MB chunks — safe for multi-GB logs."""
+    h = hashlib.md5()
+    with open(filepath, "rb") as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()[:8]
+
+
 def _find_release_start_s(ulog: ULog, window_s: float = 2.0) -> float:
     """Detect when the vehicle was released from its carrier (e.g. balloon launch).
 
@@ -61,8 +70,7 @@ def parse_ulog(filepath: str) -> tuple[str, float, dict, dict]:
     insights    : dict of key scalar metrics
     topic_dfs   : dict of normalised DataFrames keyed by topic name
     """
-    with open(filepath, "rb") as f:
-        fid = make_flight_id(f.read())
+    fid = make_flight_id_from_path(filepath)
 
     ulog = ULog(filepath, disable_str_exceptions=True)
     topic_dfs: dict[str, pd.DataFrame] = {}

@@ -34,85 +34,6 @@ def _pick_color(existing: list[dict]) -> str:
 
 def register(app):
 
-    # ── Load from local path ─────────────────────────────────────────────────
-
-    @app.callback(
-        Output("store-flights",    "data",     allow_duplicate=True),
-        Output("store-selected",   "data",     allow_duplicate=True),
-        Output("upload-status",    "children"),
-        Output("local-path-input", "value"),
-        Input("btn-load-local",    "n_clicks"),
-        State("local-path-input",  "value"),
-        State("store-flights",     "data"),
-        State("store-selected",    "data"),
-        prevent_initial_call=True,
-    )
-    def load_local_file(n_clicks, path_str, flights, selected):
-        if not path_str or not path_str.strip():
-            return no_update, no_update, no_update, no_update
-
-        path = Path(path_str.strip())
-        filename = path.name
-
-        def _status(msg, cls):
-            return html.Div(html.Span(msg, className=cls), className="status-messages"), ""
-
-        if not path.exists():
-            s, clear = _status(f"✗ File not found: {path}", "status-err")
-            return no_update, no_update, s, clear
-
-        if not filename.lower().endswith(".ulg"):
-            s, clear = _status(f"✗ Not a .ulg file", "status-err")
-            return no_update, no_update, s, clear
-
-        try:
-            raw = path.read_bytes()
-            fid = parser.make_flight_id(raw)
-
-            if db.flight_exists(fid):
-                flights = flights or []
-                selected = selected or []
-                if not any(f["id"] == fid for f in flights):
-                    color = _pick_color(flights)
-                    match = next((r for r in db.load_flights() if r["id"] == fid), None)
-                    if match:
-                        match["color"] = color
-                        match.setdefault("name", match["filename"].replace(".ulg","").replace("_"," "))
-                        flights = [match] + flights
-                if fid not in selected:
-                    selected = [fid] + selected
-                s, clear = _status(f"↩ Already imported: {filename}", "status-info")
-                return flights, selected, s, clear
-
-            # Copy into uploads dir so the parser has a stable path
-            upload_path = Path("uploads") / f"{fid}.ulg"
-            if not upload_path.exists():
-                upload_path.write_bytes(raw)
-
-            fid_parsed, duration_s, insights, topic_dfs = parser.parse_ulog(str(upload_path))
-            db.store_flight(fid_parsed, filename, duration_s, insights, topic_dfs)
-
-            color = _pick_color(flights or [])
-            display_name = filename.replace(".ulg", "").replace("_", " ")
-            new_flight = {
-                "id":         fid_parsed,
-                "filename":   filename,
-                "name":       display_name,
-                "color":      color,
-                "duration_s": duration_s,
-                "insights":   insights,
-                "upload_time": "",
-            }
-            flights  = [new_flight] + (flights or [])
-            selected = [fid_parsed] + (selected or [])
-            s, clear = _status(f"✓ Loaded: {filename}", "status-ok")
-            return flights, selected, s, clear
-
-        except Exception:
-            msg = traceback.format_exc().splitlines()[-1]
-            s, clear = _status(f"✗ {msg}", "status-err")
-            return no_update, no_update, s, clear
-
     # ── Select all / none ─────────────────────────────────────────────────────
 
     @app.callback(
@@ -376,6 +297,7 @@ def register(app):
             return f"{float(val):.2g}" if val is not None else "2.0"
         except (ValueError, TypeError):
             return "2.0"
+
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

@@ -40,7 +40,7 @@ def _seed_flights(db_flights: list[dict]) -> list[dict]:
 def create_layout():
     db_flights = load_flights()
     flights = _seed_flights(db_flights)
-    selected = [f["id"] for f in flights]
+    selected = []
 
     return html.Div(
         id="root",
@@ -69,49 +69,6 @@ def create_layout():
                                     html.Span("FLIGHT", className="brand-title"),
                                     html.Span("ANALYZER", className="brand-subtitle"),
                                 ], className="brand-text"),
-                            ]),
-
-                            html.Hr(className="sidebar-divider"),
-
-                            # Import section
-                            html.Div(className="sidebar-section", children=[
-                                html.Div("IMPORT", className="section-label"),
-
-                                # Upload zone — handled by assets/upload.js via /api/upload
-                                html.Div(
-                                    id="upload-zone",
-                                    className="upload-zone",
-                                    children=html.Div(
-                                        className="upload-inner",
-                                        children=[
-                                            html.Div("⬆", className="upload-icon"),
-                                            html.Div("Drop .ulg files here",
-                                                     className="upload-text"),
-                                            html.Div("or click to browse",
-                                                     className="upload-subtext"),
-                                        ],
-                                    ),
-                                ),
-
-                                # Local path loader — reads directly from server disk
-                                # (bypasses browser memory limits for large files)
-                                html.Div(className="local-load-row", children=[
-                                    dcc.Input(
-                                        id="local-path-input",
-                                        type="text",
-                                        placeholder="Or paste local file path…",
-                                        className="local-path-input",
-                                        debounce=False,
-                                    ),
-                                    html.Button(
-                                        "Load",
-                                        id="btn-load-local",
-                                        className="btn-load-local",
-                                        n_clicks=0,
-                                    ),
-                                ]),
-
-                                html.Div(id="upload-status", className="upload-status"),
                             ]),
 
                             html.Hr(className="sidebar-divider"),
@@ -212,36 +169,39 @@ def create_layout():
                             # Insight cards row
                             html.Div(id="insight-cards", className="insight-row"),
 
-                            # Tabs + chart
+                            # Tab bar — sibling of chart-container so the chart
+                            # can never physically overlap it
+                            dcc.Tabs(
+                                id="tabs",
+                                value="pitch",
+                                className="dark-tabs",
+                                children=[
+                                    dcc.Tab(label="Pitch",     value="pitch",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Roll",      value="roll",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Altitude",  value="altitude",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Position",  value="position",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Battery",   value="battery",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Motors",    value="motors",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Vibration", value="vibration",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                ],
+                            ),
+
+                            # Chart area
                             html.Div(className="chart-container", children=[
-                                dcc.Tabs(
-                                    id="tabs",
-                                    value="pitch",
-                                    className="dark-tabs",
-                                    children=[
-                                        dcc.Tab(label="Pitch",     value="pitch",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Roll",      value="roll",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Altitude",  value="altitude",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Position",  value="position",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Battery",   value="battery",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Motors",    value="motors",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                        dcc.Tab(label="Vibration", value="vibration",
-                                                className="dark-tab",
-                                                selected_className="dark-tab-selected"),
-                                    ],
-                                ),
                                 dcc.Loading(
                                     id="chart-loading",
                                     type="dot",
