@@ -14,10 +14,10 @@
   --card:       #0a0a0a;
   --rule-faint: #111111;
   --rule:       #1a1a1a;
-  --rule-bold:  #2a2a2a;
-  --chrome:     #3a3a3a;
-  --dim:        #555555;
-  --mid:        #777777;
+  --rule-bold:  #3a3a3a;
+  --chrome:     #707070;
+  --dim:        #9a9a9a;
+  --mid:        #b4b4b4;
   --silver:     #999999;
   --ash:        #b8b8b8;
   --near:       #d4d4d4;
@@ -211,156 +211,6 @@ body {
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
-   UPLOAD ZONE
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.upload-zone {
-  position: relative;
-  cursor: pointer;
-}
-
-.upload-zone.upload-busy { cursor: wait; }
-
-/* The inner div IS what the user sees */
-.upload-inner {
-  position: relative;
-  padding: 24px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  /* Corner-bracket border system — 8 gradient lines forming 4 L-shapes */
-  background-image:
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold)),
-    linear-gradient(var(--rule-bold), var(--rule-bold));
-  background-position:
-    0     0,       /* TL — horiz */
-    0     0,       /* TL — vert  */
-    100%  0,       /* TR — horiz */
-    100%  0,       /* TR — vert  */
-    0     100%,    /* BL — horiz */
-    0     100%,    /* BL — vert  */
-    100%  100%,    /* BR — horiz */
-    100%  100%;    /* BR — vert  */
-  background-size:
-    14px 1px,
-    1px  14px,
-    14px 1px,
-    1px  14px,
-    14px 1px,
-    1px  14px,
-    14px 1px,
-    1px  14px;
-  background-repeat: no-repeat;
-  background-color: transparent;
-  transition: background-image var(--t-mid) var(--ease);
-}
-
-.upload-zone:hover .upload-inner,
-.upload-zone.upload-drag-over .upload-inner {
-  background-image:
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white)),
-    linear-gradient(var(--white), var(--white));
-}
-
-.upload-zone.upload-busy .upload-inner { opacity: 0.5; }
-
-.upload-icon {
-  font-size: 20px;
-  color: var(--chrome);
-  line-height: 1;
-  transition: color var(--t-fast);
-}
-
-.upload-zone:hover .upload-icon,
-.upload-zone.upload-drag-over .upload-icon { color: var(--white); }
-
-.upload-text {
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-  transition: color var(--t-fast);
-}
-
-.upload-subtext {
-  font-size: 9.5px;
-  font-weight: 400;
-  color: var(--chrome);
-}
-
-.upload-zone:hover .upload-text,
-.upload-zone.upload-drag-over .upload-text { color: var(--near); }
-
-/* ── Status messages ────────────────────────────────────────────────────── */
-.upload-status { min-height: 16px; }
-
-/* ── Local path loader ────────────────────────────────────────────────── */
-.local-load-row {
-  display:     flex;
-  gap:         6px;
-  margin-top:  8px;
-  align-items: center;
-}
-
-.local-path-input {
-  flex:            1;
-  background:      #080808;
-  border:          1px solid #1a1a1a;
-  color:           #707070;
-  font-size:       10px;
-  font-family:     var(--mono);
-  padding:         6px 8px;
-  outline:         none;
-  border-radius:   0;
-  min-width:       0;
-}
-
-.local-path-input::placeholder { color: #2a2a2a; }
-
-.local-path-input:focus {
-  border-color: #383838;
-  color:        #a0a0a0;
-}
-
-.btn-load-local {
-  background:      #141414;
-  border:          1px solid #282828;
-  color:           #585858;
-  font-size:       9px;
-  font-family:     var(--sans);
-  letter-spacing:  0.08em;
-  text-transform:  uppercase;
-  padding:         6px 10px;
-  cursor:          pointer;
-  white-space:     nowrap;
-  transition:      color var(--t-fast), border-color var(--t-fast);
-}
-
-.btn-load-local:hover {
-  color:        #c4c4c4;
-  border-color: #484848;
-}
-
-.status-messages { display: flex; flex-direction: column; gap: 2px; }
-
-.status-ok   { color: var(--ash);   font-size: 10px; font-family: var(--mono); }
-.status-info { color: var(--dim);   font-size: 10px; font-family: var(--mono); }
-.status-err  { color: var(--near);  font-size: 10px; font-family: var(--mono); cursor: help; }
-
-/* ════════════════════════════════════════════════════════════════════════════
    FLIGHT LIST
    ════════════════════════════════════════════════════════════════════════════ */
 
@@ -485,77 +335,6 @@ body {
 
 .flight-delete-btn:hover { color: var(--white); }
 
-/* ════════════════════════════════════════════════════════════════════════════
-   SERVER LOGS BROWSER
-   ════════════════════════════════════════════════════════════════════════════ */
-
-.server-file-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  max-height: 180px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-bold) transparent;
-}
-
-.log-file-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 12px;
-  transition: background var(--t-fast) var(--ease);
-}
-
-.log-file-item:hover { background: var(--hover-bg); }
-
-.log-file-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.log-file-name {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ash);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.log-file-size {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: var(--chrome);
-  letter-spacing: 0.04em;
-}
-
-.btn-log-load {
-  background: transparent;
-  border: 1px solid var(--rule-bold);
-  color: var(--dim);
-  font-size: 9px;
-  font-family: var(--mono);
-  letter-spacing: 0.06em;
-  padding: 3px 8px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color var(--t-fast), color var(--t-fast);
-}
-
-.btn-log-load:hover:not(:disabled) {
-  border-color: var(--dim);
-  color: var(--ash);
-}
-
-.btn-log-done {
-  border-color: transparent;
-  color: var(--chrome);
-  cursor: default;
-}
 
 /* ════════════════════════════════════════════════════════════════════════════
    SIGNAL PROCESSING CONTROLS
@@ -921,6 +700,207 @@ body {
   margin-top: 3px;
 }
 
+/* ── Phase toggle button ────────────────────────────────────────────────── */
+.btn-phase {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--rule-bold);
+  color: var(--dim);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+  line-height: 1;
+  text-align: left;
+}
+
+.btn-phase::before {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--chrome);
+  flex-shrink: 0;
+  transition: background var(--t-fast) var(--ease);
+}
+
+.btn-phase:hover {
+  border-color: var(--chrome);
+  color: var(--silver);
+}
+
+.btn-phase:hover::before {
+  background: var(--silver);
+}
+
+.btn-phase--active {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--ink);
+}
+
+.btn-phase--active::before {
+  background: var(--ink);
+}
+
+.btn-phase--active:hover {
+  background: var(--near);
+  border-color: var(--near);
+  color: var(--ink);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CUSTOM TAB — signal picker & multi-plot
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Custom tab — subtle accent so it stands out as a "power" feature */
+.dark-tab-custom {
+  border-left: 1px solid var(--rule) !important;
+  margin-left: 4px !important;
+}
+
+/* ── Signal picker sidebar section ──────────────────────────────────────── */
+.signals-section {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding-bottom: 12px;
+}
+
+.signal-catalog-scroll {
+  overflow-y: auto;
+  max-height: calc(100vh - 520px);
+  min-height: 80px;
+  padding-right: 2px;
+  margin-top: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-bold) transparent;
+}
+
+/* ── Signal groups ───────────────────────────────────────────────────────── */
+.signal-group {
+  margin-bottom: 14px;
+}
+
+.signal-group-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--chrome);
+  text-transform: uppercase;
+  padding: 0 0 6px 0;
+  border-bottom: 1px solid var(--rule-faint);
+  margin-bottom: 4px;
+}
+
+/* ── Custom checkboxes ───────────────────────────────────────────────────── */
+.signal-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Dash wraps each option in a label */
+.signal-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background var(--t-fast) var(--ease);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.signal-checklist label:hover {
+  background: var(--hover-bg);
+}
+
+/* Hide native checkbox */
+.signal-checklist input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--rule-bold);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  top: 0;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background   var(--t-fast) var(--ease);
+}
+
+.signal-checklist input[type="checkbox"]:hover {
+  border-color: var(--chrome);
+}
+
+.signal-checklist input[type="checkbox"]:checked {
+  background:   var(--white);
+  border-color: var(--white);
+}
+
+/* Checkmark via pseudo-element */
+.signal-checklist input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 4px;
+  height: 8px;
+  border: 1.5px solid var(--ink);
+  border-top:  none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* Signal label text */
+.signal-checklist label span,
+.signal-checklist label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.signal-checklist label:hover span,
+.signal-checklist label:has(input:checked) {
+  color: var(--silver);
+}
+
+.signal-checklist label:has(input:checked) span,
+.signal-checklist label:has(input:checked) {
+  color: var(--near);
+}
+
+.card-health-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
 .insight-empty {
   font-size: 11px;
   font-style: italic;
@@ -932,6 +912,13 @@ body {
 /* ════════════════════════════════════════════════════════════════════════════
    CHART AREA
    ════════════════════════════════════════════════════════════════════════════ */
+
+.chart-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule-subtle);
+}
 
 .chart-container {
   flex: 1;
@@ -1040,6 +1027,73 @@ body {
 ::-webkit-scrollbar-track     { background: transparent; }
 ::-webkit-scrollbar-thumb     { background: var(--rule-bold); }
 ::-webkit-scrollbar-thumb:hover { background: var(--chrome); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRESET PICKER
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.preset-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-bottom: 4px;
+}
+
+.preset-save-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Preset list — extends .radio-select with scroll cap */
+.preset-list {
+  max-height: 112px;
+  overflow-y: auto;
+  margin-top: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-bold) transparent;
+}
+
+.preset-list:empty::after {
+  content: "No presets saved";
+  display: block;
+  padding: 7px 10px;
+  font-size: 9.5px;
+  font-style: italic;
+  color: var(--chrome);
+  letter-spacing: 0.04em;
+}
+
+/* Delete button — full width, sits below the list */
+.preset-delete-btn {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+}
+
+/* Name text input */
+.preset-name-input {
+  flex: 1;
+  min-width: 0;
+  background: #080808;
+  border: 1px solid var(--rule-bold);
+  color: #707070;
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 5px 8px;
+  outline: none;
+  border-radius: 0;
+  height: 28px;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+
+.preset-name-input::placeholder { color: #2a2a2a; }
+
+.preset-name-input:focus {
+  border-color: #383838;
+  color: #a0a0a0;
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    RESPONSIVE — prevent layout collapse below 900px

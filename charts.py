@@ -114,46 +114,46 @@ THEME = dict(
     paper_bgcolor="#000000",
     plot_bgcolor="#000000",      # matches page bg → seamless, no chart "box"
     font=dict(
-        color="#404040",
+        color="#909090",
         family="'Inter', system-ui, -apple-system, sans-serif",
         size=11,
     ),
     title_font=dict(
-        color="#606060",
+        color="#b0b0b0",
         size=11,
         family="'Inter', system-ui, sans-serif",
     ),
     xaxis=dict(
-        gridcolor="#0e0e0e",
-        zerolinecolor="#181818",
-        linecolor="#181818",
-        tickfont=dict(color="#323232", family="'JetBrains Mono', monospace", size=10),
-        title_font=dict(color="#484848"),
+        gridcolor="#1c1c1c",
+        zerolinecolor="#2a2a2a",
+        linecolor="#2a2a2a",
+        tickfont=dict(color="#909090", family="'JetBrains Mono', monospace", size=10),
+        title_font=dict(color="#a0a0a0"),
         showspikes=True,
         spikesnap="cursor",
         spikemode="across",
         spikethickness=1,
-        spikecolor="#383838",
+        spikecolor="#606060",
     ),
     yaxis=dict(
-        gridcolor="#0e0e0e",
-        zerolinecolor="#181818",
-        linecolor="#181818",
-        tickfont=dict(color="#323232", family="'JetBrains Mono', monospace", size=10),
-        title_font=dict(color="#484848"),
+        gridcolor="#1c1c1c",
+        zerolinecolor="#2a2a2a",
+        linecolor="#2a2a2a",
+        tickfont=dict(color="#909090", family="'JetBrains Mono', monospace", size=10),
+        title_font=dict(color="#a0a0a0"),
     ),
     legend=dict(
         bgcolor="rgba(0,0,0,0)",
-        bordercolor="#181818",
+        bordercolor="#2a2a2a",
         borderwidth=1,
-        font=dict(color="#505050", size=11),
+        font=dict(color="#909090", size=11),
     ),
     margin=dict(l=56, r=16, t=44, b=44),
     hovermode="x unified",
     hoverlabel=dict(
         bgcolor="#0d0d0d",
-        bordercolor="#282828",
-        font=dict(color="#a0a0a0", family="'JetBrains Mono', monospace", size=11),
+        bordercolor="#2a2a2a",
+        font=dict(color="#c0c0c0", family="'JetBrains Mono', monospace", size=11),
     ),
 )
 
@@ -174,7 +174,7 @@ def _apply_theme(fig: go.Figure, title: str = "", n_rows: int = 1) -> go.Figure:
         fig.update_layout(**{ax: THEME[prefix]})
     # Subplot annotation titles — keep them dim and small
     fig.update_annotations(
-        font=dict(color="#3a3a3a", size=10, family="'Inter', system-ui, sans-serif")
+        font=dict(color="#808080", size=10, family="'Inter', system-ui, sans-serif")
     )
     return fig
 
@@ -185,62 +185,9 @@ def _empty(message: str = "No flight data selected") -> go.Figure:
         text=message,
         x=0.5, y=0.5, xref="paper", yref="paper",
         showarrow=False,
-        font=dict(color="#282828", size=15, family="'Inter', system-ui, sans-serif"),
+        font=dict(color="#606060", size=15, family="'Inter', system-ui, sans-serif"),
     )
     return _apply_theme(fig)
-
-
-# ── Overview: altitude + speed ────────────────────────────────────────────────
-
-def overview(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
-    valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
-    if not valid:
-        return _empty()
-
-    has_alt = any("altitude_m" in df.columns for _, df in valid)
-    has_spd = any("speed_ms"   in df.columns for _, df in valid)
-
-    if has_alt and has_spd:
-        fig = make_subplots(
-            rows=2, cols=1, shared_xaxes=False,
-            row_heights=[0.62, 0.38], vertical_spacing=0.05,
-            subplot_titles=["Altitude (m)", "Ground Speed (m/s)"],
-        )
-        alt_row, spd_row = 1, 2
-    else:
-        fig = go.Figure()
-        alt_row = spd_row = None
-
-    for i, (flight, df) in enumerate(valid):
-        name = flight["name"]
-        ln   = _line(i)
-
-        if "altitude_m" in df.columns:
-            trace = go.Scatter(
-                x=_v(df["t_s"]), y=_v(df["altitude_m"]),
-                name=name, legendgroup=name,
-                line=ln,
-                hovertemplate=f"<b>{name}</b>  %{{y:.1f}} m<extra></extra>",
-            )
-            fig.add_trace(trace, **(dict(row=alt_row, col=1) if alt_row else {}))
-
-        if "speed_ms" in df.columns:
-            trace = go.Scatter(
-                x=_v(df["t_s"]), y=_v(df["speed_ms"]),
-                name=name, legendgroup=name,
-                showlegend=("altitude_m" not in df.columns),
-                line=ln,
-                hovertemplate=f"<b>{name}</b>  %{{y:.1f}} m/s<extra></extra>",
-            )
-            fig.add_trace(trace, **(dict(row=spd_row, col=1) if spd_row else {}))
-
-    overview_rows = 1 + int(has_alt and has_spd)
-    _apply_theme(fig, "Overview", n_rows=overview_rows)
-    fig.update_xaxes(title_text="Time (s)", row=overview_rows, col=1)
-    fig.update_yaxes(title_text="m AGL", row=1, col=1)
-    if has_spd and has_alt:
-        fig.update_yaxes(title_text="m/s", row=2, col=1)
-    return fig
 
 
 # ── Pitch — estimated vs setpoint ────────────────────────────────────────────
@@ -399,10 +346,9 @@ def altitude_est(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Fig
         return _empty()
 
     series = [
-        ("fused_alt_m",    "Fused Est",      0),
-        ("baro_alt_m",     "Baro",           1),
-        ("gps_alt_m",      "GPS (MSL)",      2),
-        ("alt_setpoint_m", "Setpoint",       3),
+        ("fused_alt_m", "Fused Est", 0),
+        ("baro_alt_m",  "Baro",      1),
+        ("gps_alt_m",   "GPS (MSL)", 2),
     ]
 
     n = len(valid)
@@ -644,15 +590,15 @@ def position(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
         ),
         margin=dict(l=0, r=0, t=28, b=0),
         paper_bgcolor="#000000",
-        font=dict(color="#505050", family="'Inter', system-ui, sans-serif"),
+        font=dict(color="#909090", family="'Inter', system-ui, sans-serif"),
         hoverlabel=THEME["hoverlabel"],
         legend=dict(
-            bgcolor="rgba(0,0,0,0.6)", bordercolor="#181818", borderwidth=1,
-            font=dict(color="#505050"),
+            bgcolor="rgba(0,0,0,0.6)", bordercolor="#2a2a2a", borderwidth=1,
+            font=dict(color="#909090"),
         ),
         title=dict(
             text="GPS Track",
-            font=dict(color="#606060", size=11, family="'Inter', system-ui, sans-serif"),
+            font=dict(color="#b0b0b0", size=11, family="'Inter', system-ui, sans-serif"),
             x=0.01, xanchor="left",
         ),
     )
@@ -734,61 +680,237 @@ def battery(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
     return fig
 
 
-# ── Motors ────────────────────────────────────────────────────────────────────
+# ── Vibration ─────────────────────────────────────────────────────────────────
 
-def motors(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
+def servos(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
     valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
     if not valid:
         return _empty()
 
-    if len(valid) == 1:
-        flight, df = valid[0]
-        motor_cols = [c for c in df.columns if c.startswith("motor_")]
-        if not motor_cols:
-            return _empty("No motor data in this log")
+    servo_palette = ["#7aadca", "#ca9a56", "#76b876", "#9a76b8",
+                     "#b87676", "#76b8b8", "#b8b876", "#b876b8"]
 
-        rows = max(1, (len(motor_cols) + 1) // 2)
-        fig  = make_subplots(
-            rows=rows, cols=2, shared_xaxes=False,
-            vertical_spacing=0.06,
-            subplot_titles=[f"Motor {c.split('_')[1]}" for c in motor_cols],
-        )
-        # Graduated white→gray for M1→M8 within one flight
-        motor_palette = [
-            "#c4c4c4", "#a8a8a8", "#8c8c8c", "#727272",
-            "#b8b8b8", "#9a9a9a", "#7e7e7e", "#646464",
-        ]
-        for j, col in enumerate(motor_cols):
-            r, c_col = divmod(j, 2)
+    n = len(valid)
+    # 3 rows per flight: positions, current, voltage
+    rows  = n * 3
+    titles = []
+    for f, _ in valid:
+        titles += [f"{f['name']} — Servo Position (−1 → +1)",
+                   f"{f['name']} — Rail Current (A)",
+                   f"{f['name']} — Rail Voltage (V)"]
+
+    fig = make_subplots(
+        rows=rows, cols=1, shared_xaxes=False,
+        subplot_titles=titles,
+        row_heights=[0.5, 0.3, 0.2] * n,
+        vertical_spacing=min(0.10, max(0.05, 0.2 / rows)),
+    )
+
+    added_servo_labels: set[str] = set()
+    all_t = []
+
+    for fi, (flight, df) in enumerate(valid):
+        name     = flight["name"]
+        pos_row  = fi * 3 + 1
+        cur_row  = fi * 3 + 2
+        volt_row = fi * 3 + 3
+        t_fmt    = [_fmt_t(t) for t in df["t_s"]]
+
+        srv_cols = sorted([c for c in df.columns if c.startswith("servo_")])
+        for j, col in enumerate(srv_cols):
+            label = f"Servo {col.split('_')[1]}"
             fig.add_trace(go.Scatter(
                 x=_v(df["t_s"]), y=_v(df[col]),
-                name=col.replace("motor_", "M"),
-                line=dict(color=motor_palette[j % len(motor_palette)], width=1.5),
-                hovertemplate="%{y:.0f} µs<extra></extra>",
-            ), row=r + 1, col=c_col + 1)
-        _apply_theme(fig, f"Motor Outputs — {flight['name']}", n_rows=rows)
+                name=label, legendgroup=label,
+                showlegend=(label not in added_servo_labels),
+                line=dict(color=servo_palette[j % len(servo_palette)], width=1.6),
+                customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b> {label}  %{{y:.3f}}  <i>%{{customdata}}</i><extra></extra>",
+            ), row=pos_row, col=1)
+            added_servo_labels.add(label)
+        fig.update_yaxes(title_text="deflection", range=[-1.1, 1.1],
+                         zeroline=True, zerolinecolor="#1a1a1a",
+                         row=pos_row, col=1)
 
-    else:
-        fig = go.Figure()
-        for i, (flight, df) in enumerate(valid):
-            motor_cols = [c for c in df.columns if c.startswith("motor_")]
-            if not motor_cols:
-                continue
-            mean_out = df[motor_cols].mean(axis=1)
+        if "rail_current_a" in df.columns:
             fig.add_trace(go.Scatter(
-                x=_v(df["t_s"]), y=_v(mean_out),
-                name=f"{flight['name']}",
-                line=_line(i),
-                hovertemplate=f"<b>{flight['name']}</b>  mean %{{y:.0f}} µs<extra></extra>",
-            ))
-        _apply_theme(fig, "Mean Motor Output", n_rows=n)
-        fig.update_yaxes(title_text="µs")
-        fig.update_xaxes(title_text="Time (s)")
+                x=_v(df["t_s"]), y=_v(df["rail_current_a"]),
+                name="Rail Current", legendgroup="rail_current",
+                showlegend=(fi == 0),
+                line=dict(color=SERIES_COLORS[4], width=1.8),
+                fill="tozeroy",
+                fillcolor=f"rgba({int(SERIES_COLORS[4][1:3],16)},"
+                          f"{int(SERIES_COLORS[4][3:5],16)},"
+                          f"{int(SERIES_COLORS[4][5:7],16)},0.08)",
+                customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b>  %{{y:.2f}} A  <i>%{{customdata}}</i><extra></extra>",
+            ), row=cur_row, col=1)
+            fig.update_yaxes(title_text="A", rangemode="tozero", row=cur_row, col=1)
 
+        if "rail_voltage_v" in df.columns:
+            fig.add_trace(go.Scatter(
+                x=_v(df["t_s"]), y=_v(df["rail_voltage_v"]),
+                name="Rail Voltage", legendgroup="rail_voltage",
+                showlegend=(fi == 0),
+                line=dict(color=SERIES_COLORS[0], width=1.8),
+                customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b>  %{{y:.2f}} V  <i>%{{customdata}}</i><extra></extra>",
+            ), row=volt_row, col=1)
+            fig.update_yaxes(title_text="V", row=volt_row, col=1)
+
+        all_t.extend(df["t_s"].tolist())
+
+    _apply_theme(fig, "Servos — Rail: Ch3", n_rows=rows)
+    fig.update_xaxes(title_text="Time", **_time_ticks(np.array(all_t)))
     return fig
 
 
-# ── Vibration ─────────────────────────────────────────────────────────────────
+def airspeed(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
+    valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
+    if not valid:
+        return _empty()
+
+    n = len(valid)
+    fig = make_subplots(rows=n, cols=1, shared_xaxes=False,
+                        subplot_titles=[f["name"] for f, _ in valid],
+                        vertical_spacing=min(0.18, max(0.12, 0.3 / n))) if n > 1 else go.Figure()
+
+    added_labels: set[str] = set()
+    all_t = []
+
+    for row, (flight, df) in enumerate(valid, 1):
+        name  = flight["name"]
+        t_fmt = [_fmt_t(t) for t in df["t_s"]]
+        kw    = dict(row=row, col=1) if n > 1 else {}
+
+        for col, label, si in [("ias_ms", "IAS", 0), ("tas_ms", "TAS", 1)]:
+            if col not in df.columns:
+                continue
+            fig.add_trace(go.Scatter(
+                x=_v(df["t_s"]), y=_v(df[col]),
+                name=label, legendgroup=label,
+                showlegend=(label not in added_labels),
+                line=_series_line(si), customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b> {label}  %{{y:.1f}} m/s  <i>%{{customdata}}</i><extra></extra>",
+            ), **kw)
+            added_labels.add(label)
+
+        all_t.extend(df["t_s"].tolist())
+
+    _apply_theme(fig, "Airspeed", n_rows=n)
+    fig.update_xaxes(title_text="Time", **_time_ticks(np.array(all_t)))
+    fig.update_yaxes(title_text="m/s")
+    return fig
+
+
+def temperature(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
+    TEMP_PALETTE = {
+        "motor_coil_temp_c": ("#b87676", "Motor Coil"),
+        "motor_ctrl_temp_c": ("#ca9a56", "Motor Controller"),
+        "fc_temp_c":         ("#7aadca", "Flight Computer"),
+        "power_temp_c":      ("#9a76b8", "Power Module"),
+        "pitot_temp_c":      ("#76b8b8", "Pitot/Airspeed"),
+        "radio_temp_c":      ("#76b876", "Radio"),
+        "payload_temp_c":    ("#b8b876", "Payload"),
+    }
+
+    valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
+    if not valid:
+        return _empty()
+
+    n = len(valid)
+    fig = make_subplots(rows=n, cols=1, shared_xaxes=False,
+                        subplot_titles=[f["name"] for f, _ in valid],
+                        vertical_spacing=min(0.18, max(0.12, 0.3 / n))) if n > 1 else go.Figure()
+
+    added_labels: set[str] = set()
+    all_t = []
+
+    for row, (flight, df) in enumerate(valid, 1):
+        name  = flight["name"]
+        t_fmt = [_fmt_t(t) for t in df["t_s"]]
+        kw    = dict(row=row, col=1) if n > 1 else {}
+
+        for col, (color, label) in TEMP_PALETTE.items():
+            if col not in df.columns:
+                continue
+            fig.add_trace(go.Scatter(
+                x=_v(df["t_s"]), y=_v(df[col]),
+                name=label, legendgroup=label,
+                showlegend=(label not in added_labels),
+                line=dict(color=color, width=1.8), customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b> {label}  %{{y:.1f}}°C  <i>%{{customdata}}</i><extra></extra>",
+            ), **kw)
+            added_labels.add(label)
+
+        all_t.extend(df["t_s"].tolist())
+
+    _apply_theme(fig, "Temperature", n_rows=n)
+    fig.update_xaxes(title_text="Time", **_time_ticks(np.array(all_t)))
+    fig.update_yaxes(title_text="°C")
+    return fig
+
+
+def radio(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
+    valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
+    if not valid:
+        return _empty()
+
+    n = len(valid)
+    rows = n * 2
+    titles = []
+    for f, _ in valid:
+        titles += [f"{f['name']} — SNR (dB)", f"{f['name']} — RSSI per Antenna (dBm)"]
+
+    fig = make_subplots(
+        rows=rows, cols=1, shared_xaxes=False,
+        subplot_titles=titles,
+        row_heights=[0.5, 0.5] * n,
+        vertical_spacing=min(0.12, max(0.06, 0.25 / rows)),
+    )
+
+    ant_colors = ["#7aadca", "#ca9a56", "#76b876", "#9a76b8"]
+    added_labels: set[str] = set()
+    all_t = []
+
+    for fi, (flight, df) in enumerate(valid):
+        name    = flight["name"]
+        snr_row = fi * 2 + 1
+        ant_row = fi * 2 + 2
+        t_fmt   = [_fmt_t(t) for t in df["t_s"]]
+
+        if "snr_db" in df.columns:
+            label = "SNR"
+            fig.add_trace(go.Scatter(
+                x=_v(df["t_s"]), y=_v(df["snr_db"]),
+                name=label, legendgroup=label,
+                showlegend=(label not in added_labels),
+                line=_series_line(0), customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b> SNR  %{{y:.1f}} dB  <i>%{{customdata}}</i><extra></extra>",
+            ), row=snr_row, col=1)
+            added_labels.add(label)
+            fig.update_yaxes(title_text="dB", row=snr_row, col=1)
+
+        ant_cols = [c for c in df.columns if c.startswith("ant") and c.endswith("rssi_dbm")]
+        for j, col in enumerate(sorted(ant_cols)):
+            ant_num = col[3]
+            label = f"Ant {ant_num}"
+            fig.add_trace(go.Scatter(
+                x=_v(df["t_s"]), y=_v(df[col]),
+                name=label, legendgroup=label,
+                showlegend=(label not in added_labels),
+                line=dict(color=ant_colors[j % len(ant_colors)], width=1.6), customdata=t_fmt,
+                hovertemplate=f"<b>{name}</b> {label}  %{{y:.1f}} dBm  <i>%{{customdata}}</i><extra></extra>",
+            ), row=ant_row, col=1)
+            added_labels.add(label)
+
+        fig.update_yaxes(title_text="dBm", row=ant_row, col=1)
+        all_t.extend(df["t_s"].tolist())
+
+    _apply_theme(fig, "Radio Link — Silvus", n_rows=rows)
+    fig.update_xaxes(title_text="Time", **_time_ticks(np.array(all_t)))
+    return fig
+
 
 def vibration(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure:
     valid = [(f, df) for f, df in flights_data if df is not None and not df.empty]
@@ -850,9 +972,9 @@ def vibration(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure
         for rms_val, label in [(0.3, "LOW"), (1.0, "HIGH")]:
             fig.add_hline(
                 y=rms_val, row=rms_row, col=1,
-                line_dash="dot", line_color="#1e1e1e",
+                line_dash="dot", line_color="#3a3a3a",
                 annotation_text=label,
-                annotation_font_color="#323232",
+                annotation_font_color="#707070",
                 annotation_font_size=9,
             )
 
@@ -860,4 +982,169 @@ def vibration(flights_data: list[tuple[dict, pd.DataFrame | None]]) -> go.Figure
     fig.update_yaxes(title_text="m/s²")
     fig.update_xaxes(title_text="Time", row=n * 2, col=1,
                      **_time_ticks(np.array(all_t)))
+    return fig
+
+
+# ── Custom multi-signal view ──────────────────────────────────────────────────
+
+_CUSTOM_ROW_PX = 190   # pixels per signal row
+
+# One distinctive color per signal row — first entry reserved for altitude
+_CUSTOM_SIGNAL_COLORS = [
+    "#7aadca",   # slate blue  — altitude (pinned row 0)
+    "#c4c4c4",   # soft white
+    "#ca9a56",   # warm amber
+    "#76b876",   # sage green
+    "#9a76b8",   # muted purple
+    "#b87676",   # muted coral
+    "#76b8b8",   # teal
+    "#c4b44a",   # gold
+    "#b876b8",   # mauve
+    "#7ab8a0",   # seafoam
+]
+
+# Dash pattern per flight index — color distinguishes signal, dash distinguishes flight
+_CUSTOM_FLIGHT_DASHES = ["solid", "dash", "dot", "dashdot", "longdash"]
+
+
+def custom(signals_data: list[dict]) -> go.Figure:
+    """
+    Multi-subplot chart with one row per selected signal and a shared time axis.
+
+    Color encodes the signal (so engineers immediately know which panel is which).
+    Dash pattern encodes the flight (for multi-flight comparison).
+    Spike lines across all subplots give a synchronized crosshair cursor.
+
+    signals_data format:
+        [{"sig": {"id", "label", "unit"}, "traces": [(flight_dict, t_arr, y_arr), ...]}, ...]
+    """
+    valid = [
+        sd for sd in signals_data
+        if any(t is not None for _, t, _ in sd["traces"])
+    ]
+    if not valid:
+        return _empty("Select signals from the sidebar to build your custom view")
+
+    n      = len(valid)
+    height = max(480, n * _CUSTOM_ROW_PX)
+
+    fig = make_subplots(
+        rows=n, cols=1,
+        shared_xaxes=True,
+        vertical_spacing=max(0.012, min(0.035, 1.0 / n)),
+    ) if n > 1 else go.Figure()
+
+    all_t: list[float] = []
+
+    # Build a stable flight-index map so dash assignment is consistent
+    flight_ids: list[str] = []
+    for sd in valid:
+        for flight, t_arr, _ in sd["traces"]:
+            if t_arr is not None and flight["id"] not in flight_ids:
+                flight_ids.append(flight["id"])
+
+    legend_shown: set[str] = set()   # (fid, row_i) key — one legend entry per flight
+
+    for row_i, sd in enumerate(valid, 1):
+        sig         = sd["sig"]
+        sig_color   = _CUSTOM_SIGNAL_COLORS[row_i - 1 if row_i <= len(_CUSTOM_SIGNAL_COLORS) else -1]
+        y_label     = f"{sig['label']}  ({sig['unit']})" if sig.get("unit") else sig["label"]
+        kw          = dict(row=row_i, col=1) if n > 1 else {}
+
+        for flight, t_arr, y_arr in sd["traces"]:
+            if t_arr is None or y_arr is None:
+                continue
+
+            fid         = flight["id"]
+            fname       = flight.get("name", flight.get("filename", fid))
+            fi          = flight_ids.index(fid) if fid in flight_ids else 0
+            dash        = _CUSTOM_FLIGHT_DASHES[fi % len(_CUSTOM_FLIGHT_DASHES)]
+            # Multi-flight: slightly dim non-primary flights
+            opacity     = 1.0 if fi == 0 else 0.72
+            show_legend = fid not in legend_shown
+            legend_name = fname if len(flight_ids) > 1 else sig["label"]
+
+            t_fmt = [_fmt_t(float(t)) for t in t_arr]
+
+            fig.add_trace(
+                go.Scatter(
+                    x=_v(t_arr),
+                    y=_v(y_arr),
+                    name=legend_name,
+                    legendgroup=fid,
+                    showlegend=show_legend,
+                    opacity=opacity,
+                    line=dict(color=sig_color, width=1.8, dash=dash),
+                    customdata=t_fmt,
+                    hovertemplate=(
+                        f"<b>{fname}</b>  {sig['label']}  "
+                        f"%{{y:.3g}} {sig.get('unit', '')}  "
+                        f"<i>%{{customdata}}</i><extra></extra>"
+                    ),
+                ),
+                **kw,
+            )
+            legend_shown.add(fid)
+            all_t.extend(t_arr.tolist())
+
+        # Y-axis: colored to match the trace
+        axis_key = "yaxis" if row_i == 1 else f"yaxis{row_i}"
+        fig.update_layout(**{
+            axis_key: dict(
+                title_text=y_label,
+                title_font=dict(color=sig_color, size=10, family="'Inter', system-ui, sans-serif"),
+                gridcolor="#1c1c1c",
+                zerolinecolor="#2a2a2a",
+                linecolor="#2a2a2a",
+                tickfont=dict(color="#909090",
+                              family="'JetBrains Mono', monospace", size=9),
+            )
+        })
+
+    # ── Theme & axes ──────────────────────────────────────────────────────────
+    tick_cfg      = _time_ticks(np.array(all_t)) if all_t else {}
+    bottom_xaxis  = "xaxis" if n == 1 else f"xaxis{n}"
+
+    _apply_theme(fig, n_rows=n)
+
+    fig.update_layout(
+        height=height,
+        autosize=False,
+        hovermode="x",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom", y=1.01,
+            xanchor="left",   x=0,
+            font=dict(color="#686868", size=11),
+            bgcolor="rgba(0,0,0,0)",
+        ),
+        margin=dict(l=88, r=16, t=36, b=48),
+    )
+
+    # Bottom x-axis: time labels + spike
+    fig.update_layout(**{
+        bottom_xaxis: dict(
+            title_text="Time",
+            title_font=dict(color="#484848"),
+            gridcolor="#0e0e0e",
+            tickfont=dict(color="#323232",
+                          family="'JetBrains Mono', monospace", size=10),
+            showspikes=True, spikemode="across",
+            spikesnap="cursor", spikethickness=1, spikecolor="#505050",
+            **tick_cfg,
+        )
+    })
+
+    # All upper x-axes: spike only, no labels
+    for i in range(1, n):
+        ax = "xaxis" if i == 1 else f"xaxis{i}"
+        fig.update_layout(**{
+            ax: dict(
+                showticklabels=False,
+                gridcolor="#0e0e0e",
+                showspikes=True, spikemode="across",
+                spikesnap="cursor", spikethickness=1, spikecolor="#505050",
+            )
+        })
+
     return fig

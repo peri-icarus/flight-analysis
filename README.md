@@ -2,7 +2,9 @@
 
 A web app for analyzing and comparing PX4 UAV post-flight logs (`.ulg` files). Built with Dash, pyulog, and SQLite.
 
-## Quick Start
+---
+
+## Quick Start (local)
 
 **1. Install dependencies**
 
@@ -28,11 +30,7 @@ Flights are persisted to `flights.db` — they survive restarts and don't need t
 
 ## Importing Flights
 
-### Browser upload
-Drag and drop one or more `.ulg` files onto the upload zone in the sidebar, or click it to open a file picker. Multiple files can be imported at once.
-
-### Local path loader
-Paste an absolute file path into the **"Or paste local file path…"** input and click **Load**. This reads the file directly from disk, bypassing browser memory limits — useful for large logs.
+Drop `.ulg` files into the `logs/` folder. On startup the app automatically imports any files not already in the database, and removes database entries for files that have been deleted.
 
 Duplicate imports are detected by file content hash and silently skipped.
 
@@ -49,26 +47,29 @@ All imported flights appear in the sidebar. Each entry shows:
 Click a flight to toggle it on/off. Use **All** / **None** to bulk-select. Click **×** to permanently delete a flight from the database.
 
 ### Insight Cards
-The top bar shows aggregate stats across all selected flights:
+The top bar shows key stats for the selected flight(s):
 
 | Card | Description |
 |------|-------------|
-| Duration | Total flight time (summed across selected flights) |
+| Duration | Total flight time |
 | Max Alt | Highest recorded altitude (m) |
 | Max Speed | Peak horizontal speed (m/s) |
 | Min Voltage | Lowest battery voltage recorded (V) |
 | Distance | Total GPS distance flown |
-| Health | Average health score across selected flights |
+| Health | Health score (0–100) |
+
+When multiple flights are selected each flight gets its own row of cards.
 
 ### Chart Tabs
 
 | Tab | Signals |
 |-----|---------|
-| **Overview** | Altitude (m) and ground speed (m/s) over time |
-| **Attitude** | Roll, pitch, and yaw angles (degrees) over time |
+| **Pitch** | Pitch angle and pitch setpoint (degrees) |
+| **Roll** | Roll rate, setpoint, and integrator (deg/s) |
+| **Altitude** | Fused, barometric, and GPS altitude + setpoint (m) |
 | **Position** | GPS track plotted on a map |
 | **Battery** | Voltage (V), current (A), and remaining capacity (%) |
-| **Motors** | Per-motor PWM output (up to 8 motors) |
+| **Motors** | Per-motor RPM (up to 8 motors) |
 | **Vibration** | Accelerometer magnitude over time |
 
 Multiple selected flights are overlaid on the same chart for comparison.
@@ -103,10 +104,59 @@ Each flight receives a 0–100 health score based on four categories:
 
 ---
 
-## Production Deployment
+## Production Server (AWS EC2 + Tailscale)
 
-`app.py` exposes the Flask server as `app.server`. Mount it with any WSGI host:
+The app is hosted on an AWS EC2 instance accessible via the Tailscale VPN.
+
+### Accessing the app
+
+Connect to the icarus.one Tailscale network, then open:
+
+```
+http://flight-analyzer:8050
+```
+
+or by IP:
+
+```
+http://100.94.107.41:8050
+```
+
+### Deploying code changes
+
+From your local machine, sync the project files to the server (excludes logs and the database):
 
 ```bash
-gunicorn app:server
+rsync -avz --progress -e "ssh -i ~/Downloads/flight-analyzer.pem" \
+  --exclude 'logs/' --exclude 'uploads/' \
+  --exclude '*.db' --exclude '*.db-shm' --exclude '*.db-wal' \
+  --exclude '__pycache__/' --exclude '.venv/' \
+  /home/peri/Development/flight-analysis/ \
+  ubuntu@100.94.107.41:/home/ubuntu/flight-analysis/
+```
+
+Then restart the service (see below).
+
+### Syncing ULog files to the server
+
+```bash
+rsync -avz --delete --progress -e "ssh -i ~/Downloads/flight-analyzer.pem" \
+  /home/peri/Development/flight-analysis/logs/ \
+  ubuntu@100.94.107.41:/home/ubuntu/flight-analysis/logs/
+```
+
+The app picks up new files automatically on next restart.
+
+### Restarting the service
+
+```bash
+ssh -i ~/Downloads/flight-analyzer.pem ubuntu@100.94.107.41 "sudo systemctl restart flight-analysis"
+```
+
+To SSH in and check status or tail logs:
+
+```bash
+ssh -i ~/Downloads/flight-analyzer.pem ubuntu@100.94.107.41
+sudo systemctl status flight-analysis
+sudo journalctl -u flight-analysis -f
 ```

@@ -26,21 +26,26 @@ def _auto_import_logs():
     """Sync the DB to exactly match what is in logs/ — import new, remove missing."""
     logs_dir = Path("logs")
 
-    # Import any files not yet in the DB
     log_files = sorted(logs_dir.glob("*.ulg"))
     log_filenames = {p.name for p in log_files}
+
     for path in log_files:
         try:
+            print(f"[import] checking {path.name} ...", flush=True)
             fid = parser.make_flight_id_from_path(str(path))
-            if not db.flight_exists(fid):
-                fid_parsed, duration_s, insights, topic_dfs = parser.parse_ulog(str(path))
-                db.store_flight(fid_parsed, path.name, duration_s, insights, topic_dfs)
-        except Exception:
-            pass
+            if db.flight_exists(fid):
+                print(f"[import] {path.name}: already in DB, skipping", flush=True)
+                continue
+            print(f"[import] {path.name}: parsing ...", flush=True)
+            fid_parsed, duration_s, insights, topic_dfs = parser.parse_ulog(str(path))
+            db.store_flight(fid_parsed, path.name, duration_s, insights, topic_dfs)
+            print(f"[import] {path.name}: done ({duration_s:.0f}s flight)", flush=True)
+        except Exception as e:
+            print(f"[import] {path.name}: ERROR — {e}", flush=True)
 
-    # Remove any DB entries whose file is no longer in logs/
     for flight in db.load_flights():
         if flight["filename"] not in log_filenames:
+            print(f"[import] removing {flight['filename']} (no longer in logs/)", flush=True)
             db.delete_flight(flight["id"])
 
 

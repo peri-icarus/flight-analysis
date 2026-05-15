@@ -4,7 +4,8 @@ The layout function is called on each page request so the flight store
 is always seeded with the current database contents.
 """
 from dash import dcc, html
-from database import load_flights
+from database import load_flights, list_presets
+from signal_catalog import CATALOG
 
 FLIGHT_COLORS = [
     "#c4c4c4",   # primary
@@ -18,14 +19,6 @@ FLIGHT_COLORS = [
 ]
 
 
-def _pick_color(existing: list[dict]) -> str:
-    used = {f["color"] for f in existing}
-    for c in FLIGHT_COLORS:
-        if c not in used:
-            return c
-    return FLIGHT_COLORS[len(existing) % len(FLIGHT_COLORS)]
-
-
 def _seed_flights(db_flights: list[dict]) -> list[dict]:
     """Attach colors and display names to DB records (neither is stored in DB)."""
     result = []
@@ -37,6 +30,96 @@ def _seed_flights(db_flights: list[dict]) -> list[dict]:
     return result
 
 
+def _signal_picker() -> html.Div:
+    """Sidebar signal picker — shown only when the Custom tab is active."""
+    groups = []
+    for group in CATALOG:
+        group_id = group["group"].lower().replace(" ", "-")
+        options = [
+            {"label": s["label"], "value": s["id"]}
+            for s in group["signals"]
+        ]
+        groups.append(
+            html.Div(className="signal-group", children=[
+                html.Div(group["group"], className="signal-group-label"),
+                dcc.Checklist(
+                    id={"type": "signal-check", "group": group_id},
+                    options=options,
+                    value=[],
+                    className="signal-checklist",
+                ),
+            ])
+        )
+
+    preset_options = [
+        {"label": p["name"], "value": p["id"]} for p in list_presets()
+    ]
+
+    return html.Div(
+        id="sidebar-signals-section",
+        className="sidebar-section signals-section",
+        style={"display": "none"},
+        children=[
+            # ── Preset load / save ────────────────────────────────────────
+            html.Div(className="preset-section", children=[
+                html.Div(
+                    className="section-header",
+                    children=[html.Span("PRESETS", className="section-label")],
+                ),
+                # Preset list (inline — no popup, no overflow issue)
+                dcc.RadioItems(
+                    id="preset-dropdown",
+                    options=preset_options,
+                    value=None,
+                    className="radio-select preset-list",
+                ),
+                html.Button(
+                    "Delete selected",
+                    id="btn-delete-preset",
+                    className="btn-tiny preset-delete-btn",
+                    n_clicks=0,
+                ),
+                # Name input + save on one row
+                html.Div(className="preset-save-row", children=[
+                    dcc.Input(
+                        id="preset-name-input",
+                        type="text",
+                        placeholder="Preset name...",
+                        className="preset-name-input",
+                        debounce=False,
+                        value="",
+                    ),
+                    html.Button(
+                        "Save",
+                        id="btn-save-preset-confirm",
+                        className="btn-tiny",
+                        n_clicks=0,
+                    ),
+                ]),
+            ]),
+
+            html.Hr(className="sidebar-divider"),
+
+            # ── Signal checklist ──────────────────────────────────────────
+            html.Div(
+                className="section-header",
+                children=[
+                    html.Span("SIGNALS", className="section-label"),
+                    html.Div(className="section-actions", children=[
+                        html.Button(
+                            "Clear",
+                            id="btn-signals-clear",
+                            className="btn-tiny",
+                            n_clicks=0,
+                        ),
+                    ]),
+                ],
+            ),
+            html.Div(className="signal-catalog-scroll", children=groups),
+        ],
+    )
+
+
 def create_layout():
     db_flights = load_flights()
     flights = _seed_flights(db_flights)
@@ -46,9 +129,8 @@ def create_layout():
         id="root",
         children=[
             # ── Shared state stores ──
-            dcc.Store(id="store-flights", data=flights, storage_type="memory"),
+            dcc.Store(id="store-flights",  data=flights,  storage_type="memory"),
             dcc.Store(id="store-selected", data=selected, storage_type="memory"),
-            dcc.Store(id="store-upload-trigger", data=0),
 
             # ── Main container ──
             html.Div(
@@ -95,69 +177,27 @@ def create_layout():
 
                             html.Hr(className="sidebar-divider"),
 
-                            # Processing controls — native HTML elements for full CSS control
-                            html.Div(className="sidebar-section", children=[
-                                html.Div("SIGNAL PROCESSING", className="section-label"),
+                            # ── Signal picker (shown only on Custom tab) ──
+                            _signal_picker(),
 
-                                html.Div(className="control-group", children=[
-                                    html.Div("Smoothing", className="control-label"),
-                                    dcc.RadioItems(
-                                        id="smooth-method",
-                                        options=[
-                                            {"label": "None",         "value": "none"},
-                                            {"label": "Rolling Mean", "value": "rolling"},
-                                            {"label": "EWMA",         "value": "ewma"},
-                                            {"label": "Median",       "value": "median"},
-                                        ],
-                                        value="rolling",
-                                        className="radio-select",
-                                        inputStyle={"display": "none"},
-                                    ),
-                                    html.Div(className="slider-row", children=[
-                                        html.Div(className="slider-header", children=[
-                                            html.Span("Window", className="slider-label"),
-                                            html.Span("20", id="smooth-window-val",
-                                                      className="slider-val"),
-                                        ]),
-                                        dcc.Input(
-                                            id="smooth-window",
-                                            type="range",
-                                            min=2, max=100, step=1,
-                                            value=20,
-                                            className="native-slider",
+                            # ── View controls (always visible) ──
+                            html.Div(
+                                id="sidebar-view-section",
+                                className="sidebar-section",
+                                children=[
+                                    html.Div("VIEW", className="section-label"),
+                                    html.Div(className="control-group", children=[
+                                        html.Div("Flight Phase", className="control-label"),
+                                        html.Button(
+                                            "Full Flight",
+                                            id="btn-phase-toggle",
+                                            className="btn-phase",
+                                            n_clicks=0,
                                         ),
+                                        dcc.Store(id="phase-filter", data="full"),
                                     ]),
-                                ]),
-
-                                html.Div(className="control-group", children=[
-                                    html.Div("Outlier Removal", className="control-label"),
-                                    dcc.RadioItems(
-                                        id="outlier-method",
-                                        options=[
-                                            {"label": "None",    "value": "none"},
-                                            {"label": "IQR",     "value": "iqr"},
-                                            {"label": "Z-Score", "value": "zscore"},
-                                        ],
-                                        value="none",
-                                        className="radio-select",
-                                        inputStyle={"display": "none"},
-                                    ),
-                                    html.Div(className="slider-row", children=[
-                                        html.Div(className="slider-header", children=[
-                                            html.Span("Threshold", className="slider-label"),
-                                            html.Span("2.0", id="outlier-threshold-val",
-                                                      className="slider-val"),
-                                        ]),
-                                        dcc.Input(
-                                            id="outlier-threshold",
-                                            type="range",
-                                            min=1.0, max=5.0, step=0.25,
-                                            value=2.0,
-                                            className="native-slider",
-                                        ),
-                                    ]),
-                                ]),
-                            ]),
+                                ],
+                            ),
                         ],
                     ),
 
@@ -169,36 +209,61 @@ def create_layout():
                             # Insight cards row
                             html.Div(id="insight-cards", className="insight-row"),
 
-                            # Tab bar — sibling of chart-container so the chart
-                            # can never physically overlap it
+                            # Tab bar
                             dcc.Tabs(
                                 id="tabs",
                                 value="pitch",
                                 className="dark-tabs",
                                 children=[
-                                    dcc.Tab(label="Pitch",     value="pitch",
+                                    dcc.Tab(label="Pitch",       value="pitch",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Roll",      value="roll",
+                                    dcc.Tab(label="Roll",        value="roll",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Altitude",  value="altitude",
+                                    dcc.Tab(label="Altitude",    value="altitude",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Position",  value="position",
+                                    dcc.Tab(label="Position",    value="position",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Battery",   value="battery",
+                                    dcc.Tab(label="Battery",     value="battery",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Motors",    value="motors",
+                                    dcc.Tab(label="Motor",       value="motors",
                                             className="dark-tab",
                                             selected_className="dark-tab-selected"),
-                                    dcc.Tab(label="Vibration", value="vibration",
+                                    dcc.Tab(label="Servos",      value="servos",
                                             className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Vibration",   value="vibration",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Airspeed",    value="airspeed",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Temperature", value="temperature",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Radio",       value="radio",
+                                            className="dark-tab",
+                                            selected_className="dark-tab-selected"),
+                                    dcc.Tab(label="Custom",      value="custom",
+                                            className="dark-tab dark-tab-custom",
                                             selected_className="dark-tab-selected"),
                                 ],
                             ),
+                            dcc.Download(id="download-csv"),
+
+                            # Toolbar
+                            html.Div(className="chart-toolbar", children=[
+                                html.Button(
+                                    "Export CSV",
+                                    id="btn-download-csv",
+                                    className="btn-tiny",
+                                    n_clicks=0,
+                                ),
+                            ]),
 
                             # Chart area
                             html.Div(className="chart-container", children=[
