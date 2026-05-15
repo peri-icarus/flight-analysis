@@ -473,11 +473,8 @@ def _build_custom_csv(
     if not selected_signals:
         return None
 
-    # Match chart ordering: altitude pinned first, then deduplicate
-    PINNED = "altitude_est|fused_alt_m"
-    ordered = [PINNED] + [s for s in selected_signals if s != PINNED]
     seen: set[str] = set()
-    signals = [s for s in ordered if not (s in seen or seen.add(s))]
+    signals = [s for s in selected_signals if not (s in seen or seen.add(s))]
 
     # Group by topic to minimise DB queries
     topic_to_cols: dict[str, list[str]] = {}
@@ -542,13 +539,9 @@ def _build_custom_chart(sel_flights: list[dict],
                         phase: str) -> object:
     """Load data for each selected signal and build the multi-subplot figure."""
 
-    # Altitude is always pinned as the first row for reference
-    PINNED = "altitude_est|fused_alt_m"
-    ordered = [PINNED] + [s for s in selected_signals if s != PINNED]
-
     # Deduplicate while preserving order
     seen: set[str] = set()
-    signals: list[str] = [s for s in ordered if not (s in seen or seen.add(s))]
+    signals: list[str] = [s for s in selected_signals if not (s in seen or seen.add(s))]
 
     # Group signals by topic to minimise DB queries
     topic_to_cols: dict[str, list[str]] = {}
